@@ -1,0 +1,200 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root,
+.dark {
+  --bg-canvas: #101113;
+  --bg-surface: #17191C;
+  --bg-hover: #1F2227;
+  --border-hairline: #262930;
+  --text-primary: #F4F2ED;
+  --text-secondary: #9CA0A8;
+  --accent-primary: #E0A12E;
+  --accent-hover: #EAAD3E;
+  --accent-fg: #101113;
+  --accent-text: #E0A12E;
+  --accent-subtle: rgba(224, 161, 46, 0.12);
+  --semantic-sage: #4ADE80;
+  --semantic-sage-subtle: rgba(74, 222, 128, 0.12);
+  --semantic-vermilion: #F87171;
+  --semantic-vermilion-subtle: rgba(248, 113, 113, 0.10);
+  color-scheme: dark;
+}
+
+.light {
+  --bg-canvas: #F7F6F2;
+  --bg-surface: #FFFFFF;
+  --bg-hover: #EFECE6;
+  --border-hairline: #E4E2DC;
+  --text-primary: #141518;
+  --text-secondary: #575B64;
+  --accent-primary: #B87D14;
+  --accent-hover: #A16D10;
+  --accent-fg: #141518;
+  --accent-text: #8A5B0A;
+  --accent-subtle: rgba(184, 125, 20, 0.10);
+  --semantic-sage: #16A34A;
+  --semantic-sage-subtle: rgba(22, 163, 74, 0.10);
+  --semantic-vermilion: #DC2626;
+  --semantic-vermilion-subtle: rgba(220, 38, 38, 0.08);
+  color-scheme: light;
+}
+
+@layer base {
+  html,
+  body {
+    @apply bg-canvas text-ink font-sans antialiased;
+    min-height: 100%;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-heading;
+    font-style: normal;
+  }
+
+  ::selection {
+    background-color: var(--accent-subtle);
+    color: var(--text-primary);
+  }
+
+  :focus-visible,
+  :focus-visible * {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 2px;
+  }
+}
+
+.font-mono {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 1. Fast tactile button press feedback (150ms ease-out, scale 0.97) */
+.btn-press {
+  transition-property: transform, background-color, border-color, color, opacity;
+  transition-duration: 150ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.btn-press:not(:disabled):active {
+  transform: scale(0.97);
+}
+
+/* 2. Appearing panels, toasts, and warning strips: scale(0.95) to scale(1), never zero */
+@keyframes sabay-surface-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-surface-in {
+  animation: sabay-surface-in 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* 5. Hover parent, move child + touch safety (@media (hover: hover)) */
+@media (hover: hover) and (pointer: fine) {
+  .hover-parent:not(:disabled) .hover-child-lift,
+  .hover-parent:not(:disabled) .hover-child-nudge {
+    transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .hover-parent:not(:disabled):hover .hover-child-lift {
+    transform: translateY(-1.5px);
+  }
+
+  .hover-parent:not(:disabled):hover .hover-child-nudge {
+    transform: translateX(2px);
+  }
+}
+
+/* 6 & 8. In-place blur(2px) icon crossfade without layout shift */
+.icon-swap-stack {
+  display: inline-grid;
+  place-items: center;
+}
+
+.icon-swap-stack > * {
+  grid-area: 1 / 1;
+  will-change: transform;
+  transition:
+    opacity 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.icon-swap-active {
+  opacity: 1;
+  transform: scale(1);
+  filter: blur(0px);
+}
+
+.icon-swap-inactive {
+  opacity: 0;
+  transform: scale(0.85);
+  filter: blur(2px);
+  pointer-events: none;
+}
+
+/* 7 & 8. Vertical digit-roll odometer with targeted subpixel stabilization */
+.odometer-root {
+  display: inline-flex;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  vertical-align: baseline;
+}
+
+.odometer-digit {
+  display: inline-block;
+  height: 1.2em;
+  line-height: 1.2;
+  overflow: hidden;
+}
+
+.odometer-track {
+  display: flex;
+  flex-direction: column;
+  will-change: transform;
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.odometer-cell {
+  display: block;
+  height: 1.2em;
+  line-height: 1.2;
+  text-align: center;
+}
+
+/* Mandatory reduced-motion support */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .btn-press:not(:disabled):active {
+    transform: none !important;
+  }
+
+  .icon-swap-inactive {
+    filter: none !important;
+    transform: none !important;
+  }
+}
